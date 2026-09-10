@@ -797,8 +797,12 @@ def _camp_candidates_for_command(camp_name: str, chat_id: str = None, want_settl
     for base_no, st in sorted(ROUNDS.items(), key=lambda x: str(x[0])):
         if not isinstance(st, dict):
             continue
-        if chat_id and st.get("chat_id") and st.get("chat_id") != chat_id:
-            continue
+        # เมื่อค้นหารอบที่แจ้งผลแล้ว (want_settled=True) ไม่ต้อง filter chat_id
+        # เพราะรอบที่ settled อาจถูกแจ้งผลข้ามกลุ่มได้ เช่น แอดมินแจ้งผลจากหน้าบ้าน
+        # แต่สั่งย้อนผลจากกลุ่มอื่นที่มี chat_id ต่างกัน
+        if want_settled is not True:
+            if chat_id and st.get("chat_id") and st.get("chat_id") != chat_id:
+                continue
         if not st.get("round_id"):
             continue
         if not _match(st.get("camp_name") or "", kw):
